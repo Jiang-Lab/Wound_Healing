@@ -1,0 +1,165 @@
+<CompuCell3D Revision="2" Version="4.6.0">
+   
+   <Metadata>
+      
+      <!-- Basic properties simulation -->
+      <NumberOfProcessors>4</NumberOfProcessors>
+      <DebugOutputFrequency>10</DebugOutputFrequency>
+      <!-- <NonParallelModule Name="Potts"/> -->
+   </Metadata>
+   
+   <Potts>
+      
+      <!-- Basic properties of CPM (GGH) algorithm -->
+      <Dimensions x="350" y="255" z="2"/>
+      <Steps>4805</Steps>
+      <Temperature>10.0</Temperature>
+      <NeighborOrder>4</NeighborOrder>
+   </Potts>
+   
+   <Plugin Name="CellType">      
+      <!-- Listing all cell types in the simulation -->
+      <CellType TypeId="0" TypeName="Medium"/>
+      <CellType TypeId="1" TypeName="tissue"/>
+      <CellType TypeId="2" TypeName="fibroblast"/>
+      <CellType TypeId="3" TypeName="myofibroblast"/>
+      <CellType TypeId="4" Freeze='' TypeName="ECM"/>  
+      <CellType TypeId="5" Freeze='' TypeName="substrate"/>        
+   </Plugin>
+
+<Plugin Name="PixelTracker">
+   
+   <!-- Module tracking pixels of each cell -->
+</Plugin>
+   
+
+   <Plugin Name="Volume">
+   </Plugin>
+   
+   
+   <Plugin Name="Surface"/>
+
+   <!-- <SurfaceEnergyParameters CellType="tissue" TargetSurface="20" LambdaSurface="5.0"/> -->
+   <!-- <SurfaceEnergyParameters CellType="fibroblast" TargetSurface="24" LambdaSurface="5.0"/> -->
+   <!-- <SurfaceEnergyParameters CellType="myofibroblast" TargetSurface="24" LambdaSurface="5.0"/>  -->
+ 
+
+   <!-- <Plugin Name="LengthConstraint"> -->
+   <!-- <LengthEnergyParameters CellType="fibroblast" LambdaLength="5.0" TargetLength="15"/> -->
+   <!-- </Plugin> -->
+
+   <Plugin Name="ExternalPotential">
+      
+      <!-- External force applied to cell. Each cell type has different force. -->
+      <!-- For more flexible specification of the constraint (done in Python) please use ExternalPotential plugin without specifying per-type parameters -->
+      <!-- Algorithm options are: PixelBased, CenterOfMassBased -->
+      <Algorithm>PixelBased</Algorithm>
+      <!-- <ExternalPotentialParameters CellType="mov" x="-0.5" y="0.0" z="0.0"/> -->
+      <!-- <ExternalPotentialParameters CellType="wall" x="-0.5" y="0.0" z="0.0"/> -->
+   </Plugin>
+   
+    <Plugin Name="CenterOfMass">
+       
+       <!-- Module tracking center of mass of each cell -->
+    </Plugin>   
+
+
+      <Plugin Name="Contact">
+      <!-- Specification of adhesion energies --> 
+      <Energy Type1="Medium" Type2="Medium">0</Energy>
+      <Energy Type1="Medium" Type2="tissue">10.0</Energy>
+      <Energy Type1="Medium" Type2="fibroblast">5.0</Energy>
+      <Energy Type1="Medium" Type2="myofibroblast">5.0</Energy>
+      <Energy Type1="Medium" Type2="ECM">40.0</Energy>
+      <Energy Type1="Medium" Type2="substrate">40.0</Energy>
+      
+      <Energy Type1="tissue" Type2="tissue">5.0</Energy>
+      <Energy Type1="tissue" Type2="fibroblast">30.0</Energy>
+      <Energy Type1="tissue" Type2="myofibroblast">30.0</Energy>
+      <Energy Type1="tissue" Type2="ECM">-5</Energy>
+      <Energy Type1="tissue" Type2="substrate">30.0</Energy>
+      
+      <Energy Type1="fibroblast" Type2="fibroblast">30.0</Energy>
+      <Energy Type1="fibroblast" Type2="myofibroblast">30.0</Energy>
+      <Energy Type1="fibroblast" Type2="ECM">-5.0</Energy>      
+      <Energy Type1="fibroblast" Type2="substrate">30.0</Energy>      
+      
+      <Energy Type1="myofibroblast" Type2="myofibroblast">30.0</Energy>
+      <Energy Type1="myofibroblast" Type2="ECM">-5.0</Energy>
+      <Energy Type1="myofibroblast" Type2="substrate">30.0</Energy>
+      
+      <Energy Type1="ECM" Type2="ECM">10.0</Energy>   
+      <Energy Type1="ECM" Type2="substrate">10.0</Energy>         
+
+      <Energy Type1="substrate" Type2="substrate">0</Energy>      
+      <NeighborOrder>4</NeighborOrder>
+   </Plugin>
+   
+<Plugin Name="NeighborTracker">
+   
+   <!-- Module tracking neighboring cells of each cell -->
+</Plugin>
+
+<Plugin Name="Secretion"/>
+   
+
+
+   <Steppable Type="DiffusionSolverFE">
+   
+   <!-- Specification of PDE solvers -->
+   <DiffusionField Name="TGFb">
+      <DiffusionData>
+         <FieldName>TGFb</FieldName>
+         <DiffusionConstant id = "TGFb_dc">0</DiffusionConstant>
+         <GlobalDecayConstant>1.04</GlobalDecayConstant>
+         <!-- <InitialConcentrationExpression>1/100*x</InitialConcentrationExpression> -->
+
+      </DiffusionData>
+      <BoundaryConditions>
+         <Plane Axis="X">
+            <ConstantDerivative PlanePosition="Min" Value="0"/>
+            <ConstantDerivative PlanePosition="Max" Value="0"/>
+            <!-- Other options are (examples): -->
+            <!-- <Periodic/> -->
+            <!-- <ConstantValue PlanePosition="Min" Value="0.0"/> -->
+            
+         </Plane>
+         <Plane Axis="Y">
+            <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+            <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+            <!-- Other options are (examples): -->
+            <!-- <Periodic/> -->
+            <!-- <ConstantValue PlanePosition="Min" Value="1.0"/> -->
+         </Plane>
+
+ 
+         <!-- <Plane Axis="Z"> -->
+            <!-- <ConstantDerivative PlanePosition="Min" Value="0.0"/> -->
+            <!-- <ConstantDerivative PlanePosition="Max" Value="0.0"/> -->
+            <!-- &lt;!&ndash; Other options are (examples): &ndash;&gt;  -->
+            <!-- &lt;!&ndash; <Periodic/> &ndash;&gt;  -->
+            <!-- &lt;!&ndash; <ConstantValue PlanePosition="Min" Value="1.0"/> &ndash;&gt;  -->
+         <!-- </Plane>          -->
+      </BoundaryConditions>
+   </DiffusionField>
+</Steppable>
+
+ 
+   <Plugin Name="Chemotaxis">
+       
+      <ChemicalField Name="TGFb">
+         <ChemotaxisByType Lambda="100.0" Type="fibroblast"/>
+         <ChemotaxisByType Lambda="100.0" Type="myofibroblast"/>      
+         <ChemotaxisByType Lambda="5.0" Type="tissue"/>         
+         <!-- <ChemotaxisByType Lambda="100.0" Type="tissue"/> -->
+      </ChemicalField>
+   </Plugin>
+
+
+   
+   <Steppable Type="PIFInitializer">         
+      <PIFName>initial_condition1.piff</PIFName>
+   </Steppable>
+
+
+</CompuCell3D>

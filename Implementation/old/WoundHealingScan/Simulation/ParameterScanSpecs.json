@@ -1,0 +1,14 @@
+{
+  "version": "4.0.0",
+  "parameter_list": {
+    "grow": {
+      "code": "np.linspace(0, 1.8, 4)"
+    },
+    "diff": {
+      "code": "np.linspace(2.1, 2.5, 5)"
+    },
+    "apop": {
+      "code": "np.linspace(0.1, 0.3, 5)"
+    }
+  }
+}
